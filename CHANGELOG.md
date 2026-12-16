@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **Breaking for installs on older Python:** the pipeline now requires
+  Python 3.11.5 or later (was 3.10). The runtime image already ships 3.11,
+  so images are unaffected. The patched `filelock` needs
+  snowflake-connector-python 4.8.1, which needs Python 3.11, and the patched
+  `soupsieve` needs 3.11.5. CI's `test` job now runs on 3.11 only.
+- The locked dependencies move to releases that fix every published critical,
+  high and medium advisory against them: certifi 2026.11.20, cryptography
+  51.0.1, filelock 4.6.1, idna 3.22, lxml 6.2.1, oauthlib 4.0.1, pyasn1
+  0.6.5, pyjwt 2.15.1, pytest 9.2.0, redshift-connector 2.2.0, setuptools
+  84.2.1, snowflake-connector-python 4.8.1, soupsieve 4.1.5, thrift 0.25.0,
+  urllib3 2.8.1 and werkzeug 3.1.9. databricks-sql-connector moves to
+  4.11.0, the first release that allows the patched thrift and oauthlib.
+- The `snowflake` extra (and `all`) now declare
+  `snowflake-connector-python>=4.8.1,<5`. Driver 5.x is a rewrite and waits
+  for a live Snowflake run.
+
 ## [0.5.0] - 2026-11-25
 
 This release is required for cms_mssp_connector v1.1.0, which reads the

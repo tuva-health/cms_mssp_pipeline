@@ -49,14 +49,14 @@ jobs:
 
       - name: Run the test suite on each supported interpreter
         # One job rather than a matrix so the required check stays named
-        # exactly `test`. 3.10 is the `requires-python` floor; 3.11 is the
-        # interpreter the runtime image ships (python:3.11-slim).
+        # exactly `test`. 3.11 is both the `requires-python` minor (>=3.11.5)
+        # and the interpreter the runtime image ships (python:3.11-slim).
         run: |
           set -euo pipefail
           # tests/test_lease_backends.py errors when AWS_PROFILE names a
           # profile the runner does not have; the suite must see it unset.
           unset AWS_PROFILE
-          for python in 3.10 3.11; do
+          for python in 3.11; do
             echo "::group::python $python"
             export UV_PYTHON="$python" UV_PROJECT_ENVIRONMENT=".venv-$python"
             uv sync --frozen
