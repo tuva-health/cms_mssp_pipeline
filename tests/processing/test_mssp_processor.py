@@ -11,7 +11,7 @@ import pytest
 from mssp_pipeline.processing.defs.mssp_file_defs import MSSP_FILE_DEFS
 from mssp_pipeline.processing.exporters.duckdb_exporter import DuckDBExporter
 from mssp_pipeline.processing.processors.mssp_processor import MSSPProcessor
-from tests.processing.conftest import ACO_ID, make_mssp_zip
+from tests.processing.conftest import ACO_ID, make_alr_folder, make_mssp_zip
 
 # Use BEUR as the representative MSSP file type (simple single-pattern CSV).
 BEUR_DEF = next(d for d in MSSP_FILE_DEFS if d.file_type == "BEUR")
@@ -127,3 +127,77 @@ def test_mssp_handles_quotes_in_zip_paths(test_session, test_config, raw_dir):
     ).fetchone()[0]
 
     assert count == len(BEUR_ROWS)
+
+
+ALR_HEADERS = ["bene_mbi_id", "aco_id"]
+
+
+def _alr_rows(test_session, table="AALR1_ASSIGNED_BENEFICIARIES"):
+    return test_session.connection.execute(
+        f"SELECT BENE_MBI_ID, FILE_PATH, DIRECTORY_NAME, FILE_NAME "
+        f"FROM raw_data.{table} ORDER BY BENE_MBI_ID"
+    ).fetchall()
+
+
+@pytest.mark.parametrize("in_bundle", [True, False])
+def test_mssp_reads_halr_folder_csvs(test_session, test_config, raw_dir, in_bundle):
+    """PY2027 ALR tables delivered as plain CSVs in Y2027_ALR/ load into the AALR tables."""
+    csv_path = make_alr_folder(
+        raw_dir, 1, ALR_HEADERS, [["FAKEMBI2027", ACO_ID]], in_bundle=in_bundle
+    )
+    _run_mssp(test_session, test_config)
+
+    assert _alr_rows(test_session) == [
+        ("FAKEMBI2027", str(csv_path), str(csv_path.parent), f"HALR.{ACO_ID}.Y2027_1-1.csv"),
+    ]
+
+
+def test_mssp_halr_folder_tables_go_to_their_own_tables(test_session, test_config, raw_dir):
+    """Each HALR table lands in its own AALR table; _1-1 does not catch _1-11-style names."""
+    make_alr_folder(raw_dir, 1, ALR_HEADERS, [["FAKEMBI0001", ACO_ID]])
+    make_alr_folder(raw_dir, 2, ["bene_mbi_id", "tin"], [["FAKEMBI0001", "000000000"]])
+    # No table 11 exists; a name ending _1-11.csv must not load as table 1.
+    make_alr_folder(raw_dir, 11, ALR_HEADERS, [["FAKEMBI0011", ACO_ID]])
+    _run_mssp(test_session, test_config)
+
+    assert [r[3] for r in _alr_rows(test_session)] == [f"HALR.{ACO_ID}.Y2027_1-1.csv"]
+    assert [r[3] for r in _alr_rows(test_session, "AALR2_ASSIGNED_BENEFICIARIES_TIN")] == [
+        f"HALR.{ACO_ID}.Y2027_1-2.csv"
+    ]
+
+
+def test_mssp_reads_zipped_and_folder_alr_together(test_session, test_config, raw_dir):
+    """The pre-2027 zipped ALR still loads beside a PY2027 folder delivery."""
+    make_mssp_zip(raw_dir, AALR1_DEF, ALR_HEADERS, [["FAKEMBI2026", ACO_ID]], bundle_suffix="_Q3")
+    make_alr_folder(raw_dir, 1, ALR_HEADERS, [["FAKEMBI2027", ACO_ID]])
+    _run_mssp(test_session, test_config)
+
+    rows = _alr_rows(test_session)
+    assert [r[0] for r in rows] == ["FAKEMBI2026", "FAKEMBI2027"]
+    zipped = rows[0]
+    assert not zipped[1].startswith("zip://") and "!" not in zipped[1]
+
+
+def test_mssp_halr_folder_not_read_by_other_reports(test_session, test_config, raw_dir):
+    """Only the ALR definitions look in Y*_ALR folders."""
+    make_alr_folder(raw_dir, 1, ALR_HEADERS, [["FAKEMBI2027", ACO_ID]])
+    make_mssp_zip(raw_dir, BEUR_DEF, BEUR_HEADERS, BEUR_ROWS)
+    _run_mssp(test_session, test_config)
+
+    count = test_session.connection.execute(
+        "SELECT COUNT(*) FROM raw_data.BEUR_BENEFICIARY_EXPENDITURE_UTILIZATION_REPORT"
+    ).fetchone()[0]
+    assert count == len(BEUR_ROWS)
+
+
+def test_mssp_halr_folder_incremental_skips_loaded_files(
+    test_session, test_config, incremental_config, raw_dir
+):
+    """An incremental run does not reload a folder CSV already in the table."""
+    make_alr_folder(raw_dir, 1, ALR_HEADERS, [["FAKEMBI2027", ACO_ID]])
+    _run_mssp(test_session, test_config)
+
+    exporter = DuckDBExporter(schema="raw_data", full_refresh=False)
+    MSSPProcessor(test_session, exporter, incremental_config).run()
+
+    assert len(_alr_rows(test_session)) == 1

@@ -59,3 +59,18 @@ def test_config_accepts_safe_remote_store_on_ingest():
 
 def test_config_allows_no_remote_store():
     assert _config(remote_store=None).remote_store is None
+
+
+def test_years_run_through_next_year_by_default():
+    """CMS posts a performance year's initial assignment bundle the December
+    before it starts, under that year, so next year is requested too."""
+    cfg = _config(start_year=2025)
+
+    assert cfg.years[0] == 2025
+    assert cfg.years[-1] == cfg.current_year + 1
+
+
+def test_end_year_limits_the_years_requested():
+    cfg = _config(start_year=2025, end_year=2026)
+
+    assert cfg.years == [2025, 2026]

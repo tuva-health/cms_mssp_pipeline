@@ -299,3 +299,31 @@ def make_mssp_zip(
     with zipfile.ZipFile(zip_path, "w") as zf:
         zf.writestr(internal_name, content)
     return zip_path
+
+
+def make_alr_folder(
+    raw_dir: Path,
+    table: int,
+    headers: list,
+    rows: list,
+    year: int = 2027,
+    in_bundle: bool = True,
+) -> Path:
+    """Create the PY2027+ ALR layout: plain CSVs in a Y<yyyy>_ALR folder.
+
+        raw_dir/T0000/2027/116/[P.T0000.ACO.ZCY27.D270101.T0000000/]Y2027_ALR/
+            HALR.T0000.Y2027_1-<table>.csv
+
+    in_bundle=False puts the folder directly under the code directory, where
+    the downloader leaves a folder acoms-cli delivers unzipped.
+
+    Returns the path to the created CSV.
+    """
+    code_dir = raw_dir / ACO_ID / str(year) / "116"
+    if in_bundle:
+        code_dir = code_dir / f"P.{ACO_ID}.ACO.ZCY{year % 100}.D{year % 100}0101.T0000000"
+    folder = code_dir / f"Y{year}_ALR"
+    folder.mkdir(parents=True, exist_ok=True)
+    csv_path = folder / f"HALR.{ACO_ID}.Y{year}_1-{table}.csv"
+    csv_path.write_bytes(build_csv_bytes(headers, rows))
+    return csv_path

@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The PY2027 assignment list report (ALR) loads into the existing `AALR*`
+  tables. From PY2027 the HASSGN bundle holds the table CSVs in a plain
+  folder, `Y<yyyy>_ALR/HALR.<ACO>.Y<yyyy>_1-<n>.csv`, where earlier years
+  had a nested zip. `mssp-process` reads those CSVs from any `Y*_ALR/`
+  folder under a year and code directory, beside the zipped ALRs.
+  `FILE_NAME` is the CSV's own name and `DIRECTORY_NAME` the folder's path,
+  so cms_alr_connector must recognise the `HALR.<ACO>.Y<yyyy>` name.
+
+### Fixed
+
+- `mssp-download` also requests next calendar year. CMS posts a performance
+  year's initial assignment bundle (`HASSGN`, code 129) under that year in
+  the December before it starts, and the download stopped at the current
+  year, so the bundle was not picked up until January 1. A year CMS has not
+  opened yet lists the usual file types with no files in them, so the extra
+  year adds one `--list` and one `--view` per file type to each run.
+
 ### Security
 
 - **Breaking for installs on older Python:** the pipeline now requires
