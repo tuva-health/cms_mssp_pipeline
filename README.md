@@ -413,7 +413,7 @@ The processing subsystem handles 11 MSSP ACO file types automatically. Files are
 | File type | Description | Format | Output tables |
 |---|---|---|---|
 | CCLF | Comprehensive Claim & Line Feed (IP v43 layouts) | Fixed-width text | `parta_*`, `partb_*`, `partd_claims`, `beneficiary_*` (CCLF1–9, CCLFA `parta_demo_codes`, CCLFB `partb_demo_codes`), named as medicare_cclf_connector v1.0.3's sources; plus `CCLF0_SUMMARY_STATS_HEADER_RECORD` |
-| MSSP (ALR / BEUR / BAIP / NCBP) | Assignment and financial reports | CSV in zip | `AALR1_ASSIGNED_BENEFICIARIES`, `BEUR_*`, and others |
+| MSSP (ALR / BEUR / BAIP / NCBP) | Assignment and financial reports | CSV in zip; from PY2027 the ALR is plain CSVs in a `Y<yyyy>_ALR/` folder | `AALR1_ASSIGNED_BENEFICIARIES`, `BEUR_*`, and others |
 | MCQM | Medicare Clinical Quality Measures | XLSX in zip through PY2025; CSV files in nested MCQM zip starting PY2026 | `MCQM_BENEFICIARIES`, `MCQM_DM_001SSP`, and others |
 | BNMRK | Historical Benchmark | XLSX | `BNMRK_TABLE_1`, `BNMRK_TABLE_1A`, `BNMRK_TABLE_1B`, `BNMRK_TABLE_1C`, `BNMRK_TABLE_2`–`BNMRK_TABLE_6`, `BNMRK_PARAMETERS` |
 | AEXPU | Annual Expenditure & Utilization (one workbook per benchmark year, delivered inside the BNMRK bundle) | XLSX | `AEXPU_TABLE_1`, `AEXPU_TABLE_1A`, `AEXPU_TABLE_3`, `AEXPU_TABLE_4`, `AEXPU_TABLE_4A`, `AEXPU_PARAMETERS` |
