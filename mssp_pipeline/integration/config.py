@@ -25,6 +25,10 @@ class Config:
     azure_storage_account: str = ""
     gcs_credentials_path: str = ""
     gcs_project_id: str = ""
+    # Last performance year to request. None means next calendar year: CMS
+    # posts a performance year's initial assignment bundle (HASSGN, code 129)
+    # under that year in the December before it starts.
+    end_year: int | None = None
 
     def __post_init__(self) -> None:
         # The ACO id is spliced into local paths and remote prefixes during
@@ -45,4 +49,5 @@ class Config:
 
     @property
     def years(self) -> list[int]:
-        return list(range(self.start_year, self.current_year + 1))
+        end_year = self.end_year if self.end_year is not None else self.current_year + 1
+        return list(range(self.start_year, end_year + 1))

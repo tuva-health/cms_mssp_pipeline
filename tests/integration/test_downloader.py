@@ -44,7 +44,8 @@ def make_config(tmp_path, remote_store=None) -> Config:
     from datetime import date
     return Config(
         aco="C1234",
-        start_year=date.today().year,  # only current year, so exactly one iteration
+        start_year=date.today().year,
+        end_year=date.today().year,  # only current year, so exactly one iteration
         output_dir=tmp_path / "downloads",
         state_file=tmp_path / "state.json",
         cli_path=Path("./acoms-cli"),

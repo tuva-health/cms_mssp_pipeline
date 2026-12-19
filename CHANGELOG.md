@@ -17,6 +17,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `FILE_NAME` is the CSV's own name and `DIRECTORY_NAME` the folder's path,
   so cms_alr_connector must recognise the `HALR.<ACO>.Y<yyyy>` name.
 
+### Fixed
+
+- `mssp-download` also requests next calendar year. CMS posts a performance
+  year's initial assignment bundle (`HASSGN`, code 129) under that year in
+  the December before it starts, and the download stopped at the current
+  year, so the bundle was not picked up until January 1.
+
 ### Security
 
 - **Breaking for installs on older Python:** the pipeline now requires

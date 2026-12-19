@@ -124,7 +124,9 @@ All three commands accept overrides for the most common `.env` values:
 
 ```
 --aco ACO_ID           ACO identifier (default: MSSP_ACO_ID)
---start-year YEAR      First performance year to download (default: MSSP_START_YEAR or config default)
+--start-year YEAR      First performance year to download (default: MSSP_START_YEAR or config default).
+                       Downloads run through next calendar year, where CMS posts the next
+                       initial assignment bundle each December.
 --mode incremental|full
                        Incremental skips already-downloaded files (default: incremental)
 --output-dir DIR       Local directory for downloaded files (default: downloads/)
