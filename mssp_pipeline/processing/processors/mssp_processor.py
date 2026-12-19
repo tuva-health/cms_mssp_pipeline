@@ -57,7 +57,12 @@ class MSSPProcessor(FileProcessor):
             for p in self._glob(self._glob_pattern(file_def))
         ]
         if file_def.file_type == "AALR":
-            paths += [(p, p) for p in self._glob(self._folder_glob_pattern(file_def))]
+            # A folder CSV is read by its own path. FILE_PATH still drops any
+            # '!', as _metadata_columns() does, so the two always agree.
+            paths += [
+                (p.replace("!", ""), p)
+                for p in self._glob(self._folder_glob_pattern(file_def))
+            ]
         return paths
 
     def _glob(self, pattern: str) -> List[str]:

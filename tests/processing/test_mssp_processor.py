@@ -156,6 +156,8 @@ def test_mssp_halr_folder_tables_go_to_their_own_tables(test_session, test_confi
     """Each HALR table lands in its own AALR table; _1-1 does not catch _1-11-style names."""
     make_alr_folder(raw_dir, 1, ALR_HEADERS, [["FAKEMBI0001", ACO_ID]])
     make_alr_folder(raw_dir, 2, ["bene_mbi_id", "tin"], [["FAKEMBI0001", "000000000"]])
+    # No table 11 exists; a name ending _1-11.csv must not load as table 1.
+    make_alr_folder(raw_dir, 11, ALR_HEADERS, [["FAKEMBI0011", ACO_ID]])
     _run_mssp(test_session, test_config)
 
     assert [r[3] for r in _alr_rows(test_session)] == [f"HALR.{ACO_ID}.Y2027_1-1.csv"]

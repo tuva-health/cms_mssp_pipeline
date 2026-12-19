@@ -22,7 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `mssp-download` also requests next calendar year. CMS posts a performance
   year's initial assignment bundle (`HASSGN`, code 129) under that year in
   the December before it starts, and the download stopped at the current
-  year, so the bundle was not picked up until January 1.
+  year, so the bundle was not picked up until January 1. A year CMS has not
+  opened yet lists the usual file types with no files in them, so the extra
+  year adds one `--list` and one `--view` per file type to each run.
 
 ### Security
 

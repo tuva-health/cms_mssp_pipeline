@@ -27,7 +27,10 @@ class Config:
     gcs_project_id: str = ""
     # Last performance year to request. None means next calendar year: CMS
     # posts a performance year's initial assignment bundle (HASSGN, code 129)
-    # under that year in the December before it starts.
+    # under that year in the December before it starts. For a year CMS has
+    # not opened, acoms-cli still exits 0: --list prints the same file types
+    # and each --view reports "Found 0 files", so the extra year costs one
+    # --list and one --view per file type and downloads nothing.
     end_year: int | None = None
 
     def __post_init__(self) -> None:
