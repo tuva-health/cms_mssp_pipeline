@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-20
+
+This release is required for cms_mssp_connector v1.2.0, which reads the
+PY2027 initial assignment list report through cms_alr_connector v1.3.0 and
+runs medicare_cclf_connector v1.0.4. The workbook contract stays at 1.3.0.
+Release the two together.
+
 ### Added
 
 - The PY2027 assignment list report (ALR) loads into the existing `AALR*`
@@ -25,6 +32,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   year, so the bundle was not picked up until January 1. A year CMS has not
   opened yet lists the usual file types with no files in them, so the extra
   year adds one `--list` and one `--view` per file type to each run.
+
+### Changed
+
+- The vendored CCLF source contract moves to medicare_cclf_connector
+  v1.0.4, at `contracts/medicare_cclf_connector/v1.0.4/_sources.yml`. Its
+  `models/_sources.yml` is unchanged from v1.0.3.
 
 ### Security
 
